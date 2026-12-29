@@ -1,0 +1,24 @@
+dataset: customers
+description: Customers as sent by the CRM system. New and changed customers arrive daily.
+key: customer_id
+columns:
+  customer_id: {type: string, description: Customer number}
+  full_name: {type: string, pii: name, description: Legal name}
+  email: {type: string, pii: email, description: Contact email}
+  phone: {type: string, pii: phone, description: Contact phone}
+  national_id: {type: string, pii: national_id, description: Synthetic identity number}
+  country: {type: string, normalise: upper, description: ISO country code}
+  segment: {type: string, normalise: upper, description: Commercial segment}
+  created_at: {type: timestamp, description: When the customer was created}
+  updated_at: {type: timestamp, description: Last change in the source}
+rules:
+  - {id: CUS_SCHEMA, type: schema_match, dimension: validity, severity: critical}
+  - {id: CUS_COUNT, type: record_count, dimension: accuracy, severity: critical}
+  - {id: CUS_FRESH, type: freshness, dimension: freshness, severity: warning, column: updated_at, max_age_hours: 24}
+  - {id: CUS_ID_PRESENT, type: not_null, dimension: completeness, severity: error, column: customer_id}
+  - {id: CUS_NAME_PRESENT, type: not_null, dimension: completeness, severity: error, column: full_name}
+  - {id: CUS_ID_FORMAT, type: regex, dimension: validity, severity: error, column: customer_id, pattern: "^C[0-9]{8}$"}
+  - {id: CUS_COUNTRY, type: in_set, dimension: validity, severity: error, column: country, values: [SG, AE, DE, NL, IE]}
+  - {id: CUS_EMAIL_FORMAT, type: regex, dimension: validity, severity: warning, column: email, pattern: "^[^@ ]+@[^@ ]+[.][^@ ]+$"}
+  - {id: CUS_DATES_ORDER, type: expression, dimension: consistency, severity: error, expression: updated_at >= created_at}
+  - {id: CUS_UNIQUE, type: unique, dimension: uniqueness, severity: error, scope: batch}

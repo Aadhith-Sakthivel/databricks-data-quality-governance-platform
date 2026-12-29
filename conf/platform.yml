@@ -1,0 +1,24 @@
+# Defaults target Databricks Free Edition. Tests override catalog, landing_path and data volumes.
+catalog: workspace
+schema_prefix: dqgov
+landing_path: /Volumes/workspace/dqgov_landing/files
+
+# What happens when a rule fails, by severity. A rule can override this with its own "action".
+#   stop        nothing from the dataset is published for this batch
+#   quarantine  the record is held with its reasons, the rest is published
+#   warn        the record is published and the failure is counted
+failure_policy:
+  critical: stop
+  error: quarantine
+  warning: warn
+
+# Weight of each severity in the quality score.
+score_weights: {critical: 3, error: 2, warning: 1}
+score_target: 99.0
+
+generator:
+  seed: 20261105
+  business_dates: ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]
+  customers: 4000
+  accounts: 6000
+  daily_transactions: 50000

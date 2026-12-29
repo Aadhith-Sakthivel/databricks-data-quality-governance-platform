@@ -1,0 +1,19 @@
+flowchart LR
+  files["Daily deliveries<br/>customers, accounts, transactions<br/>control.json"]
+  contracts["Contracts in YAML<br/>columns, rules, severity, PII class"]
+  raw["raw<br/>records as received"]
+  engine{"Rule engine<br/>34 rules, 7 dimensions"}
+  curated["curated<br/>typed, clean records"]
+  quarantine["quarantine<br/>rejected records with reasons"]
+  blocked["Batch blocked<br/>nothing published"]
+  ops["ops<br/>rule results, scores, run log"]
+  gold["gold<br/>masked and filtered tables,<br/>secure view, scorecard"]
+  governance["governance<br/>roles, mask functions, grant log"]
+  files --> raw --> engine
+  contracts --> engine
+  engine -- "pass or warning" --> curated --> gold
+  engine -- "record fails" --> quarantine
+  engine -- "delivery fails" --> blocked
+  quarantine -. "released when the account arrives" .-> curated
+  engine --> ops --> gold
+  contracts --> governance --> gold

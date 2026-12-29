@@ -1,0 +1,16 @@
+# Least-privilege access model. Grants go to groups, never to people.
+# A group that does not exist in the workspace is reported as SKIPPED and nothing else changes.
+roles:
+  pii_reader: {group: dqgov_pii_readers, description: Sees unmasked personal data}
+  global_reader: {group: dqgov_global_readers, description: Sees every country}
+
+grants:
+  - {group: dqgov_engineers, schema: raw, privileges: [USE SCHEMA, SELECT, MODIFY]}
+  - {group: dqgov_engineers, schema: curated, privileges: [USE SCHEMA, SELECT, MODIFY]}
+  - {group: dqgov_engineers, schema: ops, privileges: [USE SCHEMA, SELECT, MODIFY]}
+  - {group: dqgov_stewards, schema: quarantine, privileges: [USE SCHEMA, SELECT]}
+  - {group: dqgov_stewards, schema: ops, privileges: [USE SCHEMA, SELECT]}
+  - {group: dqgov_analysts, schema: gold, privileges: [USE SCHEMA, SELECT]}
+  # Built-in group: everyone in the workspace may read the scorecard, and only the scorecard.
+  - {group: account users, schema: gold, privileges: [USE SCHEMA]}
+  - {group: account users, schema: gold, object: quality_scorecard, privileges: [SELECT]}

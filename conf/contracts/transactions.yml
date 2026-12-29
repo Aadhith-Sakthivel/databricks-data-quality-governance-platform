@@ -1,0 +1,26 @@
+dataset: transactions
+description: Posted card and transfer transactions. A transaction is sent once and never changes.
+key: transaction_id
+columns:
+  transaction_id: {type: string, description: Transaction number}
+  account_id: {type: string, pii: account, description: Account charged}
+  amount: {type: "decimal(14,2)", description: Amount in the transaction currency}
+  currency: {type: string, normalise: upper, description: Transaction currency}
+  channel: {type: string, normalise: upper, description: How the transaction was made}
+  event_at: {type: timestamp, description: When it happened}
+  posted_at: {type: timestamp, description: When it was posted}
+rules:
+  - {id: TXN_SCHEMA, type: schema_match, dimension: validity, severity: critical}
+  - {id: TXN_COUNT, type: record_count, dimension: accuracy, severity: critical}
+  - {id: TXN_AMOUNT_TOTAL, type: control_total, dimension: accuracy, severity: critical, column: amount}
+  - {id: TXN_FRESH, type: freshness, dimension: freshness, severity: warning, column: posted_at, max_age_hours: 24}
+  - {id: TXN_ID_PRESENT, type: not_null, dimension: completeness, severity: error, column: transaction_id}
+  - {id: TXN_AMOUNT_PRESENT, type: not_null, dimension: completeness, severity: error, column: amount}
+  # The breaker stops the batch if more than 5% of amounts cannot be read: that is a broken feed, not bad rows.
+  - {id: TXN_AMOUNT_READABLE, type: castable, dimension: validity, severity: error, column: amount, max_failure_pct: 5}
+  - {id: TXN_AMOUNT_RANGE, type: range, dimension: validity, severity: error, column: amount, min: 0.01, max: 1000000}
+  - {id: TXN_CURRENCY, type: in_set, dimension: validity, severity: error, column: currency, values: [SGD, AED, EUR, USD]}
+  - {id: TXN_CHANNEL, type: in_set, dimension: validity, severity: warning, column: channel, values: [CARD, TRANSFER, ATM, ONLINE]}
+  - {id: TXN_DATES_ORDER, type: expression, dimension: consistency, severity: error, expression: posted_at >= event_at}
+  - {id: TXN_ACCOUNT_KNOWN, type: foreign_key, dimension: referential_integrity, severity: error, column: account_id, references: accounts, retry: true}
+  - {id: TXN_UNIQUE, type: unique, dimension: uniqueness, severity: error, scope: history}

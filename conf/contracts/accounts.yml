@@ -1,0 +1,24 @@
+dataset: accounts
+description: Accounts as sent by the core banking system. New and changed accounts arrive daily.
+key: account_id
+columns:
+  account_id: {type: string, pii: account, description: Account number}
+  customer_id: {type: string, description: Owner of the account}
+  currency: {type: string, normalise: upper, description: Account currency}
+  status: {type: string, normalise: upper, description: OPEN or CLOSED}
+  credit_limit: {type: "decimal(14,2)", description: Approved limit}
+  opened_on: {type: date, description: Opening date}
+  closed_on: {type: date, description: Closing date if closed}
+  updated_at: {type: timestamp, description: Last change in the source}
+rules:
+  - {id: ACC_SCHEMA, type: schema_match, dimension: validity, severity: critical}
+  - {id: ACC_COUNT, type: record_count, dimension: accuracy, severity: critical}
+  - {id: ACC_FRESH, type: freshness, dimension: freshness, severity: warning, column: updated_at, max_age_hours: 24}
+  - {id: ACC_ID_PRESENT, type: not_null, dimension: completeness, severity: error, column: account_id}
+  - {id: ACC_CURRENCY_PRESENT, type: not_null, dimension: completeness, severity: error, column: currency}
+  - {id: ACC_CURRENCY, type: in_set, dimension: validity, severity: error, column: currency, values: [SGD, AED, EUR, USD]}
+  - {id: ACC_LIMIT_RANGE, type: range, dimension: validity, severity: error, column: credit_limit, min: 0}
+  - {id: ACC_DATES_ORDER, type: expression, dimension: consistency, severity: error, expression: closed_on >= opened_on}
+  - {id: ACC_CLOSED_STATUS, type: expression, dimension: consistency, severity: warning, expression: (status = 'CLOSED') = (closed_on IS NOT NULL)}
+  - {id: ACC_CUSTOMER_KNOWN, type: foreign_key, dimension: referential_integrity, severity: error, column: customer_id, references: customers, retry: true}
+  - {id: ACC_UNIQUE, type: unique, dimension: uniqueness, severity: error, scope: batch}
