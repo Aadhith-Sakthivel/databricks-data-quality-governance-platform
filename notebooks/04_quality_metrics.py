@@ -35,7 +35,9 @@ shades = LinearSegmentedColormap.from_list("score", ["#b3541e", "#f3e3c3", "#2f7
 ax.imshow(values, cmap=shades, vmin=98, vmax=100, aspect="auto")
 for y, line in enumerate(values):
     for x, value in enumerate(line):
-        if value == value:
+        if value != value:  # no rule of this kind for the dataset
+            ax.text(x, y, "no rule", ha="center", va="center", fontsize=8, color="#888888")
+        else:
             ax.text(x, y, f"{value:.2f}", ha="center", va="center", fontsize=9,
                     color="white" if value < 98.4 or value > 99.6 else "#222222")
 ax.set_xticks(range(len(columns)), [c.replace("_", " ") for c in columns])
