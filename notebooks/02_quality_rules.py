@@ -29,20 +29,10 @@ run_id, outcomes = runner.run_pipeline(spark, cfg)
 
 # COMMAND ----------
 run_log = f"""
-    SELECT batch_id, dataset, status, received, accepted, quarantined, released
+    SELECT batch_id, dataset, status, received, retried, accepted, quarantined, released, seconds, detail
     FROM {cfg.table("ops", "run_log")} WHERE run_id = '{{}}' ORDER BY started_at
 """
 display(spark.sql(run_log.format(run_id)))
-
-# COMMAND ----------
-# MAGIC %md
-# MAGIC ### Why the last delivery was blocked
-
-# COMMAND ----------
-display(spark.sql(f"""
-    SELECT batch_id, rule_id, status, detail FROM {cfg.table("ops", "rule_results")}
-    WHERE run_id = '{run_id}' AND status = 'STOP' ORDER BY rule_id
-"""))
 
 # COMMAND ----------
 # MAGIC %md

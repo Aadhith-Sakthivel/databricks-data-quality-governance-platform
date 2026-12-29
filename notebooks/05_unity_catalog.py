@@ -36,7 +36,10 @@ display(spark.sql(f"""
 
 # COMMAND ----------
 customer = cfg.table("gold", "customer")
-sample = f"SELECT customer_id, full_name, email, phone, national_id, country FROM {customer} ORDER BY customer_id LIMIT 5"
+sample = f"""
+    SELECT customer_id, full_name, email, phone, national_id, country FROM {customer}
+    WHERE country = 'SG' AND customer_id > 'C00001000' ORDER BY customer_id LIMIT 5
+"""
 
 apply.set_my_roles(spark, cfg)
 print("No role. Rows visible:", spark.table(customer).count())
@@ -59,7 +62,8 @@ display(spark.sql(sample))
 
 # COMMAND ----------
 apply.set_my_roles(spark, cfg, ("country_reader", "AE"))
-display(spark.sql(f"SELECT * FROM {cfg.table('gold', 'transaction_secure')} ORDER BY transaction_id LIMIT 5"))
+display(spark.sql(f"SELECT * FROM {cfg.table('gold', 'transaction_secure')} "
+                  "WHERE transaction_id > 'T0000001000' ORDER BY transaction_id LIMIT 5"))
 
 # COMMAND ----------
 # MAGIC %md
@@ -80,16 +84,20 @@ display(spark.sql(f"""
 
 # COMMAND ----------
 # MAGIC %md
-# MAGIC ### Lineage of the published activity table
+# MAGIC ### Lineage
 
 # COMMAND ----------
 try:
-    display(spark.sql(f"""
+    lineage = spark.sql(f"""
         SELECT DISTINCT source_table_full_name, target_table_full_name
         FROM system.access.table_lineage
         WHERE target_table_full_name LIKE '{cfg.catalog}.{cfg.schema_prefix}_%'
           AND source_table_full_name IS NOT NULL ORDER BY ALL
-    """))
+    """)
+    if lineage.isEmpty():
+        print("No lineage rows here. They can arrive late. The Lineage tab in Catalog shows the same information.")
+    else:
+        display(lineage)
 except Exception as error:
     print("Lineage system table not available here. Use the Lineage tab in Catalog instead.", str(error)[:200])
 
