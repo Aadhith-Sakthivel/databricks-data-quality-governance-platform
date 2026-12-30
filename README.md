@@ -168,7 +168,7 @@ conf/          platform settings, access model and one contract per dataset
 notebooks/     five notebooks to run in order
 src/dqgov/     rules, validation, monitoring, governance, generator and runner
 tests/         four test suites
-docs/          design decisions, access model, data dictionary, interview questions
+docs/          design decisions, access model, data dictionary
 sql/           sample queries
 architecture/  diagram source
 screenshots/   images from Databricks
@@ -198,4 +198,3 @@ screenshots/   images from Databricks
 - [Access model](docs/access_model.md)
 - [Data dictionary](docs/data_dictionary.md)
 - [Sample queries](sql/sample_queries.sql)
-- [Interview questions with answers](docs/interview_questions.md)
